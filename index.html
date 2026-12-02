@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🩺%3C/text%3E%3C/svg%3E">
+<title>Controle de Sala – Nefrologia</title>
+<style>
+:root{--bg:#f4f6f8;--card:#fff;--tx:#1c2630;--mut:#66727f;--ln:#d5dbe1;--ac:#0b6e8a;--acx:#fff;--warn:#fff3cd;--ok:#d9f2e3;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12181e;--card:#1b242c;--tx:#e6ecf1;--mut:#93a0ad;--ln:#33414d;--ac:#4cb8d6;--acx:#06222b;--warn:#4a3f14;--ok:#16402b;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{padding:12px 14px;background:var(--card);border-bottom:1px solid var(--ln)}
+h1{font-size:17px;margin:0 0 8px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:end}
+label{display:flex;flex-direction:column;font-size:11px;color:var(--mut);gap:2px}
+input,select,textarea{font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--ln);border-radius:6px;padding:6px 7px;min-width:0}
+button{font:inherit;border:1px solid var(--ln);background:var(--card);color:var(--tx);border-radius:6px;padding:6px 11px;cursor:pointer}
+button.p{background:var(--ac);color:var(--acx);border-color:var(--ac)}
+button.d{color:#c0392b}
+nav{display:flex;gap:6px;padding:8px 14px}
+nav button.on{background:var(--ac);color:var(--acx);border-color:var(--ac)}
+main{padding:0 14px 20px}
+.wrap{overflow-x:auto;background:var(--card);border:1px solid var(--ln);border-radius:8px}
+table{border-collapse:collapse;min-width:1500px;width:100%;font-size:12px}
+th,td{border:1px solid var(--ln);padding:4px 5px;vertical-align:top;text-align:left}
+th{background:var(--bg);font-size:11px;position:sticky;top:0}
+td input,td select{width:100%;padding:3px 4px;font-size:12px}
+.n{width:34px;text-align:center;font-weight:600}
+.pn b{display:block}.pn small{color:var(--mut)}
+.atb{background:var(--warn);border-radius:4px;padding:2px 4px;font-weight:600}
+.atb.no{background:none;font-weight:400;color:var(--mut)}
+.ic label{flex-direction:row;align-items:center;gap:4px;font-size:11px;color:var(--tx)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:8px;padding:12px;margin-bottom:10px}
+.card h2{font-size:14px;margin:0 0 8px}
+.pl{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:7px 0;border-top:1px solid var(--ln)}
+.pl:first-child{border-top:0}
+.hid{display:none}
+.subnav{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+.subnav button.on{background:var(--ac);color:var(--acx);border-color:var(--ac)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.cl{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 0;border-top:1px solid var(--ln)}
+.cl small{color:var(--mut)}
+.foot{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin-top:10px}
+.tag{font-size:11px;background:var(--ok);padding:1px 6px;border-radius:9px}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+</head>
+<body>
+<header>
+<h1>Controle de Sala – Centro de Nefrologia</h1>
+<div class="row">
+<label>Dias de HD<select id="h_dias"><option>2ª/4ª/6ª</option><option>3ª/5ª/Sáb</option></select></label>
+<label>Turno<select id="h_turno"><option>1º T</option><option>2º T</option><option>3º T</option></select></label>
+<label>Médico<input id="h_med" placeholder="Dr(a)."></label>
+<label>Enfermeiro(a)<input id="h_enf"></label>
+<label>Data da folha<input type="date" id="h_data"></label>
+<button class="p" id="salvar">Salvar</button><button id="pdf">Exportar PDF</button><span id="st" class="tag hid">Salvo</span>
+</div>
+</header>
+<nav><button data-t="folha" class="on">Folha da sala</button><button data-t="pac">Cadastro de pacientes</button></nav>
+<main>
+<section id="folha">
+<div class="wrap"><table><thead><tr>
+<th>Nº</th><th>Máquina</th><th>HDF</th><th style="min-width:190px">Paciente</th><th>DN</th><th>Plano</th><th>Cap.</th><th>Hep.</th><th>Admis.</th><th>Acesso</th><th>Hb</th><th>KT/V</th><th>Eprex</th><th>Noripurum</th><th>Suplem.</th><th>Sol.</th><th style="min-width:130px">Antibiótico</th><th style="min-width:150px">Intercorrências</th><th style="min-width:180px">Observações do dia</th>
+</tr></thead><tbody id="tb"></tbody></table></div>
+<div class="card foot" id="rod">
+<label>Coleta de exame mensal<input id="f_exame" placeholder="ex.: 02/12 e 03/12"></label>
+<label>Cálculo KT/V e atualização de Hb<input id="f_ktv"></label>
+<label>Desinfecção do sistema de água<input id="f_desinf"></label>
+<label>Coleta para análise de água<input id="f_agua"></label>
+</div>
+</section>
+<section id="pac" class="hid">
+<div class="subnav"><button data-s="pacientes" class="on">Pacientes</button><button data-s="atb">Antibióticos</button><button data-s="sup">Suplementos</button></div>
+<div id="s_atb" class="hid"><div class="card"><h2>Antibióticos</h2><div><div class="row" style="margin:6px 0"><label>Nome<input id="c_atb_nome"></label><label>Dose padrão<input id="c_atb_dose" placeholder="ex.: 2G" style="width:90px"></label><button class="p" id="catatb_add">Adicionar</button></div><div id="c_atb_list"></div></div></div></div>
+<div id="s_sup" class="hid"><div class="card"><h2>Suplementos</h2><div><div class="row" style="margin:6px 0"><label>Nome<input id="c_sup_nome"></label><button class="p" id="catsup_add">Adicionar</button></div><div id="c_sup_list"></div></div></div></div>
+<div id="s_pacientes">
+<div class="card"><h2 id="ptit">Novo paciente</h2>
+<div class="grid" id="pf"></div>
+<h2 style="margin-top:12px">Antibiótico (intervalo em dias)</h2>
+<div class="grid" id="af"></div>
+<div class="row" style="margin-top:10px"><button class="p" id="psalvar">Salvar paciente</button><button id="pnovo">Limpar</button></div>
+</div>
+<div class="card"><h2>Pacientes cadastrados</h2><div id="pl"></div></div>
+</div>
+</section>
+</main>
+<script>
+var KEY='controleSalaNefro',S={pacs:[],slots:{},head:{},foot:{}},edit=null;
+var PF=[['nome','Nome'],['dn','Nascimento','date'],['plano','Plano'],['cap','Capilar'],['hep','Heparina'],['adm','Admissão','date'],['acesso','Tipo de acesso'],['hb','Hb'],['ktv','KT/V mensal'],['medico','Médico responsável'],['sangue','Tipo sanguíneo'],['mae','Nome da mãe'],['eprex','Eprex'],['nori','Noripurum'],['supl','Suplemento'],['sol','Solução']];
+var AF=[['a_nome','Antibiótico'],['a_dose','Dose (ex.: 2G)'],['a_total','Total de doses','number'],['a_dadas','Doses já feitas','number'],['a_int','Intervalo (dias)','number'],['a_ult','Última dose','date']];
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function fd(s){if(!s)return'';var p=s.split('-');return p.length==3?p[2]+'/'+p[1]+'/'+p[0]:s}
+function addd(s,n){var d=new Date(s+'T12:00:00');d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)}
+function load(){try{var r=localStorage.getItem(KEY);if(r)S=JSON.parse(r)}catch(e){}
+S.pacs=S.pacs||[];S.slots=S.slots||{};S.head=S.head||{};S.foot=S.foot||{};S.cat=S.cat||{};S.cat.atb=S.cat.atb||[];S.cat.sup=S.cat.sup||[]}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+var t=$('st');t.classList.remove('hid');setTimeout(function(){t.classList.add('hid')},1500)}
+function readHead(){['dias','turno','med','enf','data'].forEach(function(k){S.head[k]=$('h_'+k).value});
+['exame','ktv','desinf','agua'].forEach(function(k){S.foot[k]=$('f_'+k).value})}
+function fillHead(){['dias','turno','med','enf','data'].forEach(function(k){if(S.head[k])$('h_'+k).value=S.head[k]});
+if(!S.head.data)$('h_data').value=addd(new Date().toISOString().slice(0,10),1);
+['exame','ktv','desinf','agua'].forEach(function(k){$('f_'+k).value=S.foot[k]||''})}
+function atbTxt(p,data){
+if(!p.a_nome)return'';
+var tot=+p.a_total||0,dad=+p.a_dadas||0,nm=p.a_nome+(p.a_dose?' '+p.a_dose:'');
+if(tot&&dad>=tot)return'<span class="atb no">'+esc(nm)+' concluído ('+dad+'/'+tot+')</span>';
+if(!p.a_ult)return'<span class="atb">'+esc(nm)+' – iniciar '+(dad+1)+'/'+tot+'</span>';
+var prox=addd(p.a_ult,+p.a_int||0);
+if(data>=prox)return'<span class="atb">'+esc(nm)+' HOJE '+(dad+1)+(tot?'/'+tot:'')+' doses</span>';
+return'<span class="atb no">'+esc(nm)+': próxima dose '+fd(prox)+'</span>'}
+function pacOpts(sel){return'<option value="">— vago —</option>'+S.pacs.map(function(p){return'<option value="'+p.id+'"'+(p.id==sel?' selected':'')+'>'+esc(p.nome)+'</option>'}).join('')}
+function renderSheet(){
+var h='';
+for(var n=1;n<=30;n++){
+var s=S.slots[n]||{},p=S.pacs.filter(function(x){return x.id==s.pac})[0];
+h+='<tr data-n="'+n+'"><td class="n">'+n+'</td>'+
+'<td><input data-k="maq" value="'+esc(s.maq)+'" placeholder="FX80"></td>'+
+'<td><input type="checkbox" data-k="hdf"'+(s.hdf?' checked':'')+'></td>'+
+'<td><select data-k="pac">'+pacOpts(s.pac)+'</select>'+(p?'<div class="pn"><small>'+esc(p.medico)+' · '+esc(p.sangue)+'<br>Mãe: '+esc(p.mae)+'</small></div>':'')+'</td>';
+if(p){h+='<td>'+fd(p.dn)+'</td><td>'+esc(p.plano)+'</td><td>'+esc(p.cap)+'</td><td>'+esc(p.hep)+'</td><td>'+fd(p.adm)+'</td><td>'+esc(p.acesso)+'</td><td>'+esc(p.hb)+'</td><td>'+esc(p.ktv)+'</td><td>'+esc(p.eprex)+'</td><td>'+esc(p.nori)+'</td><td>'+esc(p.supl)+'</td><td>'+esc(p.sol)+'</td><td>'+atbTxt(p,S.head.data||'')+'</td>'}
+else h+='<td colspan="13"></td>';
+var ic=s.ic||{};
+h+='<td class="ic">'+[['hipo','Hipotensão'],['hiper','Hipertensão'],['glic','Hipoglicemia'],['out','Outros']].map(function(o){return'<label><input type="checkbox" data-ic="'+o[0]+'"'+(ic[o[0]]?' checked':'')+'>'+o[1]+'</label>'}).join('')+'</td>'+
+'<td><input data-k="obs" value="'+esc(s.obs)+'"></td></tr>'}
+$('tb').innerHTML=h}
+function renderPacs(){
+$('pl').innerHTML=S.pacs.length?S.pacs.map(function(p){return'<div class="pl"><div><b>'+esc(p.nome)+'</b><br><small>'+esc(p.plano)+' · '+esc(p.medico)+'</small></div><div><button data-ed="'+p.id+'">Editar</button> <button data-dose="'+p.id+'"'+(p.a_nome?'':' class="hid"')+'>Registrar dose do antibiótico</button> <button class="d" data-del="'+p.id+'">Excluir</button></div></div>'}).join(''):'<small>Nenhum paciente cadastrado ainda.</small>'}
+function buildForm(){
+function f(a){if(a[0]=='a_nome'||a[0]=='supl')return'<label>'+a[1]+'<select id="p_'+a[0]+'"></select></label>';return'<label>'+a[1]+'<input id="p_'+a[0]+'" type="'+(a[2]||'text')+'"></label>'}
+$('pf').innerHTML=PF.map(f).join('');$('af').innerHTML=AF.map(f).join('')}
+function clearForm(){edit=null;$('ptit').textContent='Novo paciente';PF.concat(AF).forEach(function(a){$('p_'+a[0]).value=''});fillSel('','')}
+function catSel(id,list,cur){var el=$(id),v=cur!=null?cur:el.value,names=list.map(function(x){return x.nome});if(v&&names.indexOf(v)<0)names.push(v);el.innerHTML='<option value="">— nenhum —</option>'+names.map(function(n){return'<option value="'+esc(n)+'">'+esc(n)+'</option>'}).join('');el.value=v||''}
+function fillSel(a,s){catSel('p_a_nome',S.cat.atb,a);catSel('p_supl',S.cat.sup,s)}
+function renderCat(){
+$('c_atb_list').innerHTML=S.cat.atb.length?S.cat.atb.map(function(x){return'<div class="cl"><span>'+esc(x.nome)+(x.dose?' <small>'+esc(x.dose)+'</small>':'')+'</span><button class="d" data-rmatb="'+x.id+'">Remover</button></div>'}).join(''):'<small>Nenhum antibiótico cadastrado.</small>';
+$('c_sup_list').innerHTML=S.cat.sup.length?S.cat.sup.map(function(x){return'<div class="cl"><span>'+esc(x.nome)+'</span><button class="d" data-rmsup="'+x.id+'">Remover</button></div>'}).join(''):'<small>Nenhum suplemento cadastrado.</small>';
+fillSel()}
+document.addEventListener('click',function(e){
+var b=e.target.closest('button');if(!b)return;
+if(b.dataset.t){document.querySelectorAll('nav button').forEach(function(x){x.classList.toggle('on',x===b)});$('folha').classList.toggle('hid',b.dataset.t!='folha');$('pac').classList.toggle('hid',b.dataset.t!='pac');return}
+if(b.dataset.s){document.querySelectorAll('.subnav button').forEach(function(x){x.classList.toggle('on',x===b)});['pacientes','atb','sup'].forEach(function(k){$('s_'+k).classList.toggle('hid',k!=b.dataset.s)});return}
+if(b.id=='salvar'){readHead();save();renderSheet();return}
+if(b.id=='pnovo'){clearForm();return}
+if(b.id=='pdf'){exportPdf();return}
+if(b.id=='catatb_add'){var nm=$('c_atb_nome').value.trim();if(!nm)return;if(S.cat.atb.some(function(x){return x.nome.toLowerCase()==nm.toLowerCase()})){alert('Esse antibiótico já está cadastrado.');return}S.cat.atb.push({id:Date.now(),nome:nm,dose:$('c_atb_dose').value.trim()});$('c_atb_nome').value='';$('c_atb_dose').value='';save();renderCat();return}
+if(b.id=='catsup_add'){var ns=$('c_sup_nome').value.trim();if(!ns)return;if(S.cat.sup.some(function(x){return x.nome.toLowerCase()==ns.toLowerCase()})){alert('Esse suplemento já está cadastrado.');return}S.cat.sup.push({id:Date.now(),nome:ns});$('c_sup_nome').value='';save();renderCat();return}
+if(b.dataset.rmatb){if(confirm('Remover este antibiótico da lista? Pacientes já cadastrados continuam com o nome salvo.')){S.cat.atb=S.cat.atb.filter(function(x){return x.id!=b.dataset.rmatb});save();renderCat()}return}
+if(b.dataset.rmsup){if(confirm('Remover este suplemento da lista? Pacientes já cadastrados continuam com o nome salvo.')){S.cat.sup=S.cat.sup.filter(function(x){return x.id!=b.dataset.rmsup});save();renderCat()}return}
+if(b.id=='psalvar'){var p=edit?S.pacs.filter(function(x){return x.id==edit})[0]:null;
+if(!$('p_nome').value.trim()){alert('Informe o nome do paciente.');return}
+if(!p){p={id:Date.now()};S.pacs.push(p)}
+PF.concat(AF).forEach(function(a){p[a[0]]=$('p_'+a[0]).value});
+save();clearForm();renderPacs();renderSheet();return}
+if(b.dataset.ed){var q=S.pacs.filter(function(x){return x.id==b.dataset.ed})[0];edit=q.id;$('ptit').textContent='Editando: '+q.nome;fillSel(q.a_nome||'',q.supl||'');
+PF.concat(AF).forEach(function(a){$('p_'+a[0]).value=q[a[0]]||''});window.scrollTo(0,0);return}
+if(b.dataset.dose){var r=S.pacs.filter(function(x){return x.id==b.dataset.dose})[0];
+r.a_ult=S.head.data||new Date().toISOString().slice(0,10);r.a_dadas=(+r.a_dadas||0)+1;save();renderSheet();alert('Dose registrada em '+fd(r.a_ult)+'. Próxima: '+fd(addd(r.a_ult,+r.a_int||0)));return}
+if(b.dataset.del){if(confirm('Excluir este paciente?')){S.pacs=S.pacs.filter(function(x){return x.id!=b.dataset.del});for(var k in S.slots)if(S.slots[k].pac==b.dataset.del)S.slots[k].pac='';save();renderPacs();renderSheet()}}});
+$('tb').addEventListener('change',function(e){
+var tr=e.target.closest('tr'),n=tr.dataset.n,s=S.slots[n]=S.slots[n]||{},t=e.target;
+if(t.dataset.ic){s.ic=s.ic||{};s.ic[t.dataset.ic]=t.checked}
+else if(t.dataset.k){s[t.dataset.k]=t.type=='checkbox'?t.checked:t.value}
+save();if(t.dataset.k=='pac')renderSheet()});
+['h_data'].forEach(function(i){$(i).addEventListener('change',function(){readHead();save();renderSheet()})});
+function plainAtb(p,data){
+if(!p.a_nome)return'';
+var tot=+p.a_total||0,dad=+p.a_dadas||0,nm=p.a_nome+(p.a_dose?' '+p.a_dose:''),t=tot?'/'+tot:'';
+if(tot&&dad>=tot)return nm+' concluido ('+dad+t+')';
+if(!p.a_ult)return nm+' - iniciar '+(dad+1)+t;
+var prox=addd(p.a_ult,+p.a_int||0);
+if(data>=prox)return nm+' HOJE '+(dad+1)+t+' doses';
+return nm+': proxima dose '+fd(prox)}
+async function exportPdf(){
+readHead();save();
+if(!window.jspdf){alert('A biblioteca de PDF nao carregou. Recarregue a pagina.');return}
+var dl=null;try{if(window.claude&&claude.use)dl=await claude.use('downloads')}catch(e){}
+var H=S.head,rows=[],NM={hipo:'Hipotensao',hiper:'Hipertensao',glic:'Hipoglicemia',out:'Outros'};
+for(var n=1;n<=30;n++){
+var s=S.slots[n]||{},p=S.pacs.filter(function(x){return x.id==s.pac})[0];
+var ic=Object.keys(s.ic||{}).filter(function(k){return s.ic[k]}).map(function(k){return NM[k]}).join(', ');
+if(!(p||s.maq||s.obs||ic))continue;
+rows.push([n,s.maq||'',s.hdf?'HDF':'',
+p?p.nome+'\n'+[p.medico,p.sangue].filter(Boolean).join(' - ')+(p.mae?'\nMae: '+p.mae:''):'',
+p?fd(p.dn):'',p?p.plano||'':'',p?p.cap||'':'',p?p.hep||'':'',p?fd(p.adm):'',p?p.acesso||'':'',p?p.hb||'':'',p?p.ktv||'':'',p?p.eprex||'':'',p?p.nori||'':'',p?p.supl||'':'',p?p.sol||'':'',
+p?plainAtb(p,H.data||''):'',ic,s.obs||''])}
+if(!rows.length){alert('Nenhuma maquina preenchida na folha.');return}
+var doc=new window.jspdf.jsPDF({orientation:'landscape',unit:'mm',format:'a4'});
+doc.setFontSize(13);doc.text('CONTROLE DE SALA - CENTRO DE NEFROLOGIA',8,10);
+doc.setFontSize(8);
+doc.text('Dias de HD: '+(H.dias||'')+'    Turno: '+(H.turno||'')+'    Medico: '+(H.med||'')+'    Enfermeiro(a): '+(H.enf||'')+'    Data: '+fd(H.data),8,15);
+doc.autoTable({startY:18,margin:{left:8,right:8},
+head:[['N','Maq.','HDF','Paciente','DN','Plano','Cap.','Hep.','Admis.','Acesso','Hb','KT/V','Eprex','Noripurum','Suplem.','Sol.','Antibiotico','Intercorrencias','Observacoes']],
+body:rows,styles:{fontSize:5.5,cellPadding:0.8,lineWidth:0.1,lineColor:[150,150,150],overflow:'linebreak',valign:'top'},
+headStyles:{fillColor:[11,110,138],textColor:255,fontSize:5.5},
+columnStyles:{0:{cellWidth:5},2:{cellWidth:8},3:{cellWidth:32}}});
+var y=doc.lastAutoTable.finalY+6,F=S.foot;
+if(y>195){doc.addPage();y=12}
+doc.setFontSize(7);
+doc.text('Coleta de exame mensal: '+(F.exame||'-')+'   |   KT/V mensal e atualizacao de Hb: '+(F.ktv||'-'),8,y);
+doc.text('Desinfeccao do sistema de agua: '+(F.desinf||'-')+'   |   Coleta para analise de agua: '+(F.agua||'-'),8,y+4);
+var fname='controle-sala-'+(H.data||'folha')+'.pdf';
+if(!dl){doc.save(fname);return}
+try{await dl.save({filename:fname,data:doc.output('blob')})}
+catch(e){if(!e||e.code!=='declined')alert('Nao foi possivel salvar o PDF ('+(e&&e.code?e.code:'erro')+').')}}
+document.addEventListener('change',function(e){if(e.target.id=='p_a_nome'){var it=S.cat.atb.filter(function(x){return x.nome==e.target.value})[0];if(it&&it.dose&&!$('p_a_dose').value)$('p_a_dose').value=it.dose}});
+load();buildForm();fillHead();renderSheet();renderPacs();renderCat();
+</script>
+</body>
+</html>
